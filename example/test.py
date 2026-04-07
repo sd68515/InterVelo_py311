@@ -19,7 +19,9 @@ torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 
 adata = scv.datasets.pancreas()
-scv.pp.filter_and_normalize(adata, min_shared_counts=20, n_top_genes=2000)
+scv.pp.filter_and_normalize(adata, min_shared_counts=20)
+sc.pp.log1p(adata)
+sc.pp.highly_variable_genes(adata, n_top_genes=min(2000, adata.n_vars), subset=True)
 sc.pp.pca(adata)
 sc.pp.neighbors(adata, n_pcs=30, n_neighbors=30)
 scv.pp.moments(adata, n_pcs=30, n_neighbors=30)
@@ -30,11 +32,18 @@ unspliced = torch.tensor(adata.layers["Mu"])
 inputdata=torch.cat([spliced,unspliced],dim=1)
 
 configs = {
-        "name": "InterVelo", # name of the experiment
+        "name": "InterVelo_test", # 实验名；会体现在 saved/models/<name>/<run_id>/ 和 saved/log/<name>/<run_id>/ 中
+        "n_gpu": 1,
         "loss_pearson": {"coeff_s": autoset_coeff_s(adata)}  ,# Automatic setting of the spliced correlation objective
-        "arch": {"args": {"pred_unspliced": False,
-				#"scale1":1,   # Changing the sign of scale1 can help control the direction of pseudotime.
-				}},
+        "arch": {"args": {"n_latent": 20,
+					"pred_unspliced": False,
+					#"scale1":1,   # Changing the sign of scale1 can help control the direction of pseudotime.
+					}},
+        "trainer": {
+                "tensorboard": False,
+                "save_dir": "saved/example_test/",  # 示例里用相对路径，便于本地直接运行；批量任务/服务器脚本建议改成绝对路径，如 /path/to/output/sample1/saved
+                # 注意：这里的 save_dir 只是根目录，InterVelo 还会自动继续创建 models/<name>/<run_id>/ 与 log/<name>/<run_id>/
+        },
     	}
 configs = update_dict(Constants.default_configs, configs)
 trainer = train(adata, inputdata, configs)

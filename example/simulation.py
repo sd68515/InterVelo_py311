@@ -2,6 +2,7 @@ import scvelo as scv
 import numpy as np
 import random
 import torch
+import scanpy as sc
 from scvelo.preprocessing.moments import get_moments
 
 from InterVelo.train import train, Constants
@@ -31,9 +32,9 @@ adata.var["alpha"]=alpha
 adata.var["beta"]=beta
 adata.var["gamma"]=gamma
 #preprocess data
-scv.pp.filter_and_normalize(adata, min_shared_counts=20, n_top_genes=2000)
-scv.pp.normalize_per_cell(adata)
-scv.pp.log1p(adata)
+scv.pp.filter_and_normalize(adata, min_shared_counts=20)
+sc.pp.log1p(adata)
+sc.pp.highly_variable_genes(adata, n_top_genes=min(2000, adata.n_vars), subset=True)
 scv.pp.moments(adata, n_pcs=30, n_neighbors=30) 
 adata.layers["Ma"]=get_moments(adata, layer="atac")
 adata = preprocess_data(adata, layers=["Ma","Ms","Mu"], filter_on_r2=False)
@@ -44,9 +45,16 @@ inputdata = torch.tensor(adata.layers["Ma"].astype(np.float32))
 inputdata=torch.cat([spliced,unspliced,inputdata],dim=1)
 #model train  
 configs = {
-        "name": "InterVelo", # name of the experiment
+        "name": "InterVelo_simulation", # 实验名；会体现在 saved/models/<name>/<run_id>/ 和 saved/log/<name>/<run_id>/ 中
+        "n_gpu": 1,
         "loss_pearson": {"coeff_s": autoset_coeff_s(adata)},# Automatic setting of the spliced correlation objective
-        "trainer": { "epochs": 100},
+        "arch": {"args": {"n_latent": 20}},
+        "trainer": {
+                "epochs": 100,
+                "tensorboard": False,
+                "save_dir": "saved/example_simulation/",  # 示例里用相对路径，便于本地直接运行；批量任务/服务器脚本建议改成绝对路径，如 /path/to/output/sample1/saved
+                # 注意：InterVelo 会在该目录下继续创建 models/<name>/<run_id>/ 与 log/<name>/<run_id>/，不是直接平铺写文件
+        },
     }
 configs = update_dict(Constants.default_configs, configs)
 trainer = train(adata, inputdata, configs)
