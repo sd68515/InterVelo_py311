@@ -1,17 +1,37 @@
-# InterVelo
-## Discription
-![figure1](https://github.com/user-attachments/assets/5822bddd-be01-4083-8b68-98c2db17a0e7)
-InterVelo is a python package that simultaneously learns cellular pseudotime and RNA velocity. RNA velocity plays a crucial role in uncovering cellular trajectory and genetic transcriptional dynamics from snapshot single-cell data. However, existing RNA velocity inference methods often assume constant transcriptional rates and treat genes independently, which can introduce biases and deviate from biological realities. To address these limitations, we have proposed InterVelo, a novel framework that simultaneously learns cellular pseudotime and RNA velocity. InterVelo uses estimated pseudotime to guide RNA velocity inference and leverages the inferred RNA velocity to refine pseudotime estimation.
+# InterVelo_py311
 
-## Installation
+This repository is a compatibility-oriented fork of the original InterVelo project.
 
-Clone this repository and install it via pip:
+Its goal is to make the package easier to build, install, and test in a modern Python environment, especially for:
 
-```bash
-git clone https://github.com/yurouwang-rosie/InterVelo.git
-cd InterVelo
-pip install .
-```
-## Example
-For detailed examples, please refer to the "example" folder.
+- Python 3.10 / 3.11
+- newer `anndata`, `scanpy`, and `scvelo` versions
+- reproducible Docker-based deployment and benchmarking
 
+## What was changed in this fork
+
+This fork only updates the compatibility and reproducibility layer around the original project. The main changes are:
+
+- relaxed packaging constraints such as `python_requires`
+- updated dependency ranges for newer Python and single-cell analysis libraries
+- adjusted example scripts to match newer preprocessing APIs
+- added and maintained Docker/environment setup files for reproducible testing
+
+## What was not changed
+
+This fork does **not** intentionally modify:
+
+- the core InterVelo model design
+- the main scientific method
+- the original modeling objective
+- the primary training logic inside the core package
+
+In other words, this fork is intended for environment compatibility, packaging maintenance, and deployment/testing convenience rather than algorithmic modification.
+
+## Upstream project
+
+The original upstream repository is:
+
+- https://github.com/yurouwang-rosie/InterVelo
+
+This fork exists to support practical installation and validation in newer software stacks.
