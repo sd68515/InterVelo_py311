@@ -1,4 +1,9 @@
-from setuptools import setup, find_packages
+from pathlib import Path
+
+from setuptools import find_packages, setup
+
+
+README = Path(__file__).with_name("README.md").read_text(encoding="utf-8")
 
 setup(
     name="InterVelo",
@@ -6,10 +11,14 @@ setup(
     author="YurouWang",
     author_email="rapunzel@sjtu.edu.cn",
     description="A deep learning framework to simutaneously learn the pseudotime and RNA velocity.",
-    long_description=open("README.md").read(), 
+    long_description=README,
     long_description_content_type="text/markdown",
-    url="https://github.com/yurouwang-rosie/InterVelo",
-    packages=find_packages(), 
+    url="https://github.com/sd68515/InterVelo_py311",
+    project_urls={
+        "Upstream": "https://github.com/yurouwang-rosie/InterVelo",
+        "Benchmarking context": "https://github.com/vikkihuangkexin/VelocityBenchmarking",
+    },
+    packages=find_packages(),
     install_requires=[
         "numpy>=1.26,<2.0",
         "numba>=0.65,<0.66",
@@ -26,13 +35,13 @@ setup(
     ],
     classifiers=[
         "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: MIT License",  
+        "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
-    python_requires=">=3.10,<3.12",  
+    python_requires=">=3.10,<3.12",
     entry_points={
         "console_scripts": [
-            "InterVelo=InterVelo.main:main",  # 创建命令行工具
+            "InterVelo=InterVelo.main:main",
         ],
     },
 )
