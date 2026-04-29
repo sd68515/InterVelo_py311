@@ -259,7 +259,8 @@ class Trainer(BaseTrainer):
             velo_mat = np.concatenate(velo_mat, axis=0)
             pseudotime = np.concatenate(pseudotime, axis=0)
             mix_z = np.concatenate(mix_z, axis=0)
-            alpha_rates = np.concatenate(alpha_rates, axis=0)
+            if return_kinetic_rates:
+                alpha_rates = np.concatenate(alpha_rates, axis=0)
             
             if self.config["arch"]["args"]["pred_unspliced"]:
                 velo_mat_u = np.concatenate(velo_mat_u, axis=0)
